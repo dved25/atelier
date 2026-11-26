@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5f2ed">
+  <meta name="description" content="Ton carnet de contenus mode, beauté, sport et nutrition.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Atelier — ton studio de contenus</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Atelier, accueil"><span class="brand-mark">A.</span><span>ATELIER</span></a>
+      <button id="installBtn" class="install-link" hidden>Installer</button>
+      <button id="settingsBtn" class="icon-button" aria-label="Options" title="Options"><span>···</span></button>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div class="eyebrow" id="todayLabel">TON ESPACE CRÉATIF</div>
+        <h1>Les idées<br><em>prennent forme.</em></h1>
+        <p>Mode, beauté, mouvement. Note-les ici, retrouve-les quand tu es prêt·e à tourner.</p>
+      </section>
+
+      <section class="daily-card" aria-label="Objectif du jour">
+        <div><span class="eyebrow light">TON RYTHME DU JOUR</span><strong><span id="todayCount">0</span><small> / 2 vidéos publiées</small></strong></div>
+        <div class="progress-ring" aria-hidden="true"><span id="progressPct">0%</span></div>
+        <div class="progress-track"><span id="progressFill"></span></div>
+      </section>
+
+      <button class="capture-button" id="openCapture"><span class="plus">＋</span><span><b>Capturer une idée</b><small>Écris, dicte ou colle un lien</small></span><span class="arrow">↗</span></button>
+
+      <section class="content-section">
+        <div class="section-heading"><div><span class="eyebrow">TON CARNET</span><h2>À garder sous la main</h2></div><button class="text-button" id="allIdeas">Tout voir <span>→</span></button></div>
+        <div class="filters" role="tablist" aria-label="Filtrer les idées">
+          <button class="filter active" data-filter="all" role="tab">Tout <span id="countAll">0</span></button>
+          <button class="filter" data-filter="idea" role="tab">À tourner <span id="countIdeas">0</span></button>
+          <button class="filter" data-filter="published" role="tab">Publiées <span id="countPublished">0</span></button>
+        </div>
+        <div class="category-row" id="categoryRow" aria-label="Filtrer par thème"></div>
+        <div id="ideaList" class="idea-list"></div>
+      </section>
+    </main>
+    <nav class="bottom-nav" aria-label="Navigation principale">
+      <button class="nav-item active" id="homeNav"><span class="nav-icon">⌂</span><span>Mon carnet</span></button>
+      <button class="nav-item" id="planNav"><span class="nav-icon">▦</span><span>À tourner</span></button>
+      <button class="nav-item" id="archiveNav"><span class="nav-icon">✓</span><span>Publiées</span></button>
+    </nav>
+  </div>
+
+  <dialog id="captureDialog" class="capture-dialog">
+    <form method="dialog" id="captureForm">
+      <div class="dialog-head"><div><span class="eyebrow">NOUVELLE NOTE</span><h2>Garde le fil.</h2></div><button class="close-button" value="cancel" aria-label="Fermer">×</button></div>
+      <label class="field-label" for="ideaText">Ton idée ou le contexte du lien</label>
+      <textarea id="ideaText" rows="4" placeholder="Ex. 3 façons de porter une chemise blanche…" autocomplete="off"></textarea>
+      <div class="capture-tools"><button type="button" class="tool-button" id="voiceButton"><span>◉</span> Dicter</button><label class="link-label" for="ideaLink">↗ <span>Lien TikTok / Instagram</span></label></div>
+      <input id="ideaLink" class="link-input" type="url" inputmode="url" placeholder="Colle un lien ici" autocomplete="url">
+      <button type="button" class="analyze-button" id="chooseVideo"><span class="ai-mark">✳</span><span><b>Analyser une vidéo avec l’IA</b><small>Choisis la vidéo originale depuis Photos</small></span><span class="arrow">↗</span></button>
+      <input id="videoFile" type="file" accept="video/*" hidden>
+      <p id="aiStatus" class="ai-status" aria-live="polite"></p>
+      <p class="privacy-note">Un lien TikTok / Instagram sera gardé avec l’idée. Pour l’analyse IA, choisis le fichier vidéo dans Photos. Il sera envoyé à Google Gemini, qui peut utiliser les demandes de l’offre gratuite pour améliorer ses produits.</p>
+      <div class="form-row"><label for="ideaCategory">Thème</label><select id="ideaCategory"><option>Mode</option><option>Beauté</option><option>Sport</option><option>Nutrition</option><option>Mannequinat</option><option>Autre</option></select></div>
+      <button class="save-button" id="saveIdea" value="default">Ajouter à mon carnet <span>↗</span></button>
+      <p id="voiceStatus" class="voice-status" aria-live="polite"></p>
+    </form>
+  </dialog>
+
+  <dialog id="detailDialog" class="capture-dialog detail-dialog">
+    <form method="dialog"><div class="dialog-head"><div><span class="eyebrow">FICHE IDÉE</span><h2 id="detailTitle">Ton idée</h2></div><button class="close-button" value="cancel" aria-label="Fermer">×</button></div>
+      <p id="detailDescription" class="detail-description"></p><a id="detailLink" class="saved-link" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la vidéo ↗</a>
+      <div class="form-row"><label for="detailCategory">Thème</label><select id="detailCategory"><option>Mode</option><option>Beauté</option><option>Sport</option><option>Nutrition</option><option>Mannequinat</option><option>Autre</option></select></div>
+      <div class="form-row"><label for="detailStatus">Statut</label><select id="detailStatus"><option value="idea">À tourner</option><option value="ready">Prête à filmer</option><option value="published">Publiée</option></select></div>
+      <button class="save-button" id="saveDetail" value="default">Enregistrer les changements</button><button type="button" class="delete-button" id="deleteIdea">Supprimer cette idée</button>
+    </form>
+  </dialog>
+
+  <dialog id="settingsDialog" class="capture-dialog settings-dialog">
+    <form method="dialog"><div class="dialog-head"><div><span class="eyebrow">TES DONNÉES</span><h2>À toi de jouer.</h2></div><button class="close-button" value="cancel" aria-label="Fermer">×</button></div>
+      <p class="detail-description">Tes idées sont enregistrées uniquement dans ce navigateur, sur cet appareil.</p>
+      <label class="field-label" for="geminiKey">Clé Gemini (offre gratuite)</label>
+      <input id="geminiKey" class="link-input key-input" type="password" placeholder="Colle ta clé Google AI Studio" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p id="keyStatus" class="privacy-note">La clé reste dans ce navigateur et n’est pas incluse dans les sauvegardes. <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Créer une clé gratuite ↗</a></p>
+      <button type="button" class="save-button" id="saveKey">Enregistrer la clé sur cet appareil</button>
+      <button type="button" class="delete-button" id="removeKey">Effacer la clé enregistrée</button>
+      <p class="privacy-note">Les quotas gratuits peuvent changer. N’active pas la facturation si tu veux garder l’usage à 0 €. Ne sélectionne que des vidéos que tu peux envoyer à Google.</p>
+      <button type="button" class="save-button" id="exportBtn">Exporter une sauvegarde JSON ↗</button>
+      <label class="import-button">Importer une sauvegarde JSON <input id="importFile" type="file" accept="application/json,.json" hidden></label>
+      <p class="privacy-note">Pour utiliser ton carnet sur plusieurs appareils, exporte puis importe cette sauvegarde. Aucun compte ni abonnement n’est nécessaire.</p>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
