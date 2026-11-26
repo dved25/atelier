@@ -2,6 +2,24 @@
 
 Carnet de contenu installable comme une app sur iPhone. Les notes sont conservées dans le navigateur de l’appareil. L’analyse vidéo utilise l’offre gratuite de Gemini et nécessite une clé API Google AI Studio personnelle.
 
+## Sauvegarde et mises à jour
+
+Chaque ajout ou changement est enregistré automatiquement dans le stockage local du navigateur. Les idées et la clé Gemini ne sont pas dans le code du dépôt, ne sont pas envoyées à GitHub et ne sont pas supprimées par une mise à jour de l’app. Les noms de stockage `atelier-content-v1` et `atelier-gemini-key-v1` doivent rester stables ; si le format des données change, migrer les idées au lieu de réinitialiser le stockage. Les caches de fichiers de l’app peuvent être renouvelés sans toucher aux données locales. L’export JSON contient les idées, jamais la clé Gemini.
+
+Les données sont locales à cet appareil et à cette installation Safari. Elles ne sont pas synchronisées automatiquement avec un autre appareil. Utilise l’export JSON comme sauvegarde supplémentaire.
+
+## Commandes vocales
+
+Sur l’accueil, appuie sur **Parler à Atelier**, autorise le micro si Safari le demande, puis enchaîne les commandes. Appuie encore sur le bouton pour arrêter l’écoute. Par exemple :
+
+- « Ajoute une idée : trois looks pour l’automne »
+- « J’ai publié la vidéo sur le skincare »
+- « J’ai déjà fait cette idée » pour la ranger dans **Terminées**
+- « Supprime cette idée » pour la retirer ; le bouton **Annuler** permet de la restaurer
+- « Montre les idées à tourner », « affiche les publiées », « ouvre les options »
+
+Dans une fiche ouverte, **Parler pour cette idée** applique les commandes à cette fiche. Si la reconnaissance vocale du navigateur n’est pas disponible, l’app ouvre une zone où tu peux dicter avec le micro du clavier iPhone.
+
 ## Publier gratuitement avec GitHub Pages
 
 1. Crée un dépôt GitHub public nommé `atelier` et téléverse les fichiers de ce dossier à la racine.

@@ -31,6 +31,8 @@
         <div class="progress-track"><span id="progressFill"></span></div>
       </section>
 
+      <button class="voice-command-button" id="voiceCommand" type="button"><span class="voice-command-icon">◉</span><span><b>Parler à Atelier</b><small>Ajoute, retrouve ou mets à jour une idée</small></span><span class="voice-command-state" id="voiceCommandState">●</span></button>
+      <p class="voice-command-status" id="voiceCommandStatus" aria-live="polite">Appuie une fois pour parler, puis enchaîne tes commandes.</p>
       <button class="capture-button" id="openCapture"><span class="plus">＋</span><span><b>Capturer une idée</b><small>Écris, dicte ou colle un lien</small></span><span class="arrow">↗</span></button>
 
       <section class="content-section">
@@ -39,6 +41,7 @@
           <button class="filter active" data-filter="all" role="tab">Tout <span id="countAll">0</span></button>
           <button class="filter" data-filter="idea" role="tab">À tourner <span id="countIdeas">0</span></button>
           <button class="filter" data-filter="published" role="tab">Publiées <span id="countPublished">0</span></button>
+          <button class="filter" data-filter="done" role="tab">Terminées <span id="countDone">0</span></button>
         </div>
         <div class="category-row" id="categoryRow" aria-label="Filtrer par thème"></div>
         <div id="ideaList" class="idea-list"></div>
@@ -47,7 +50,7 @@
     <nav class="bottom-nav" aria-label="Navigation principale">
       <button class="nav-item active" id="homeNav"><span class="nav-icon">⌂</span><span>Mon carnet</span></button>
       <button class="nav-item" id="planNav"><span class="nav-icon">▦</span><span>À tourner</span></button>
-      <button class="nav-item" id="archiveNav"><span class="nav-icon">✓</span><span>Publiées</span></button>
+      <button class="nav-item" id="archiveNav"><span class="nav-icon">✓</span><span>Historique</span></button>
     </nav>
   </div>
 
@@ -71,15 +74,16 @@
   <dialog id="detailDialog" class="capture-dialog detail-dialog">
     <form method="dialog"><div class="dialog-head"><div><span class="eyebrow">FICHE IDÉE</span><h2 id="detailTitle">Ton idée</h2></div><button class="close-button" value="cancel" aria-label="Fermer">×</button></div>
       <p id="detailDescription" class="detail-description"></p><a id="detailLink" class="saved-link" target="_blank" rel="noopener noreferrer" hidden>Ouvrir la vidéo ↗</a>
+      <button class="tool-button detail-voice-button" id="detailVoice" type="button"><span>◉</span> Parler pour cette idée</button>
       <div class="form-row"><label for="detailCategory">Thème</label><select id="detailCategory"><option>Mode</option><option>Beauté</option><option>Sport</option><option>Nutrition</option><option>Mannequinat</option><option>Autre</option></select></div>
-      <div class="form-row"><label for="detailStatus">Statut</label><select id="detailStatus"><option value="idea">À tourner</option><option value="ready">Prête à filmer</option><option value="published">Publiée</option></select></div>
+      <div class="form-row"><label for="detailStatus">Statut</label><select id="detailStatus"><option value="idea">À tourner</option><option value="ready">Prête à filmer</option><option value="done">Terminée</option><option value="published">Publiée</option></select></div>
       <button class="save-button" id="saveDetail" value="default">Enregistrer les changements</button><button type="button" class="delete-button" id="deleteIdea">Supprimer cette idée</button>
     </form>
   </dialog>
 
   <dialog id="settingsDialog" class="capture-dialog settings-dialog">
     <form method="dialog"><div class="dialog-head"><div><span class="eyebrow">TES DONNÉES</span><h2>À toi de jouer.</h2></div><button class="close-button" value="cancel" aria-label="Fermer">×</button></div>
-      <p class="detail-description">Tes idées sont enregistrées uniquement dans ce navigateur, sur cet appareil.</p>
+      <p class="detail-description">Tes idées et ta clé Gemini restent dans le navigateur de cet appareil, sans être publiées dans le code GitHub. Les mises à jour de l’app ne les réinitialisent pas.</p>
       <label class="field-label" for="geminiKey">Clé Gemini (offre gratuite)</label>
       <input id="geminiKey" class="link-input key-input" type="password" placeholder="Colle ta clé Google AI Studio" autocomplete="off" autocapitalize="off" spellcheck="false">
       <p id="keyStatus" class="privacy-note">La clé reste dans ce navigateur et n’est pas incluse dans les sauvegardes. <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Créer une clé gratuite ↗</a></p>
@@ -92,7 +96,15 @@
     </form>
   </dialog>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="commandFallback" class="capture-dialog">
+    <form method="dialog"><div class="dialog-head"><div><span class="eyebrow">COMMANDE VOCALE</span><h2>Dis-moi quoi faire.</h2></div><button class="close-button" value="cancel" aria-label="Fermer">×</button></div>
+      <p class="detail-description">La dictée vocale du navigateur n’est pas disponible. Utilise le micro du clavier iPhone pour dicter ta commande ici.</p>
+      <textarea id="voiceCommandText" rows="3" placeholder="Ex. J’ai publié la vidéo sur les looks d’automne"></textarea>
+      <button type="button" class="save-button" id="runVoiceCommand">Exécuter la commande</button>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"><span id="toastText"></span><button id="undoToast" type="button" hidden>Annuler</button></div>
   <script src="app.js"></script>
 </body>
 </html>
