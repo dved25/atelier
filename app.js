@@ -76,7 +76,7 @@ async function uploadVideo(file,key){
 }
 async function deleteUploadedVideo(name,key){await fetch(`https://generativelanguage.googleapis.com/v1beta/${name}?key=${encodeURIComponent(key)}`,{method:'DELETE'})}
 $('#planNav').addEventListener('click',()=>setView('idea'));$('#archiveNav').addEventListener('click',()=>setView('history'));$('#homeNav').addEventListener('click',()=>setView('all'));
-$('#voiceButton').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('#voiceStatus').textContent='Dictée vocale non disponible ici. Utilise le micro du clavier iPhone.';$('#ideaText').focus();return}if(recognition){recognition.stop();recognition=null;$('#voiceButton').innerHTML='<span>◉</span> Dicter';return}recognition=new SR();recognition.lang='fr-FR';recognition.interimResults=true;recognition.continuous=true;$('#voiceButton').innerHTML='<span>■</span> Arrêter';$('#voiceStatus').textContent='Je t’écoute…';recognition.onresult=e=>{let final='',interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)final+=e.results[i][0].transcript+' ';else interim+=e.results[i][0].transcript}if(final)$('#ideaText').value=($('#ideaText').value+' '+final).trim();$('#voiceStatus').textContent=interim||'Parle, je note.'};recognition.onerror=()=>{$('#voiceStatus').textContent='Micro indisponible. Essaie le micro du clavier iPhone.'};recognition.onend=()=>{recognition=null;$('#voiceButton').innerHTML='<span>◉</span> Dicter';if($('#voiceStatus').textContent==='Je t’écoute…')$('#voiceStatus').textContent='Dictée terminée.'};try{recognition.start()}catch{$('#voiceStatus').textContent='Autorise le micro dans Safari pour dicter.'}});
+function legacyDictation(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){$('#voiceStatus').textContent='Dictée vocale non disponible ici. Utilise le micro du clavier iPhone.';$('#ideaText').focus();return}if(recognition){recognition.stop();recognition=null;$('#voiceButton').innerHTML='<span>◉</span> Dicter';return}recognition=new SR();recognition.lang='fr-FR';recognition.interimResults=true;recognition.continuous=true;$('#voiceButton').innerHTML='<span>■</span> Arrêter';$('#voiceStatus').textContent='Je t’écoute…';recognition.onresult=e=>{let final='',interim='';for(let i=e.resultIndex;i<e.results.length;i++){if(e.results[i].isFinal)final+=e.results[i][0].transcript+' ';else interim+=e.results[i][0].transcript}if(final)$('#ideaText').value=($('#ideaText').value+' '+final).trim();$('#voiceStatus').textContent=interim||'Parle, je note.'};recognition.onerror=()=>{$('#voiceStatus').textContent='Micro indisponible. Essaie le micro du clavier iPhone.'};recognition.onend=()=>{recognition=null;$('#voiceButton').innerHTML='<span>◉</span> Dicter';if($('#voiceStatus').textContent==='Je t’écoute…')$('#voiceStatus').textContent='Dictée terminée.'};try{recognition.start()}catch{$('#voiceStatus').textContent='Autorise le micro dans Safari pour dicter.'}}
 function showCommandFallback(message='Utilise le micro du clavier iPhone pour dicter ta commande.'){commandListening=false;$('#voiceCommand').classList.remove('listening');$('#voiceCommandState').textContent='●';$('#voiceCommandStatus').textContent=message;commandFallback.showModal();setTimeout(()=>$('#voiceCommandText').focus(),50)}
 function runCommand(phrase,contextId=commandContextId){const previousUndo=toastUndo;const message=handleVoiceCommand(phrase,contextId);$('#voiceCommandStatus').textContent=`« ${phrase} » — ${message}`;const normalized=normalizeVoice(phrase);const isDelete=/\b(supprime|efface|retire|supprimer|effacer)\b/.test(normalized);if(!isDelete||toastUndo===previousUndo)showToast(message);return message}
 function startCommandMode(contextId=null){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;commandContextId=contextId;if(commandListening){commandStopRequested=true;commandRecognition?.stop();$('#voiceCommandStatus').textContent='J’arrête l’écoute…';return}if(!SR){showCommandFallback();return}if(!commandRecognition)commandRecognition=new SR();commandRecognition.lang='fr-FR';commandRecognition.continuous=true;commandRecognition.interimResults=true;commandResultIndex=0;commandStopRequested=false;commandListening=true;$('#voiceCommand').classList.add('listening');$('#voiceCommandState').textContent='ÉCOUTE';$('#voiceCommandStatus').textContent='Je t’écoute. Enchaîne tes commandes ; dis « arrête l’écoute » ou appuie encore pour arrêter.';commandRecognition.onresult=e=>{const from=Math.max(commandResultIndex,e.resultIndex);for(let i=from;i<e.results.length;i++){if(e.results[i].isFinal){const phrase=e.results[i][0].transcript.trim();commandResultIndex=i+1;if(!phrase)continue;if(/\b(arrete|stop|silence)\b/.test(normalizeVoice(phrase))){commandStopRequested=true;commandRecognition.stop()}else runCommand(phrase,commandContextId)}}};commandRecognition.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){commandStopRequested=true;commandRecognition.stop();showCommandFallback('Autorise le micro dans Safari, ou dicte la commande avec le micro du clavier.')}else if(e.error!=='aborted'){commandStopRequested=true;commandRecognition.stop();showCommandFallback('La reconnaissance vocale s’est arrêtée. Dicte la commande au clavier ou relance l’écoute.')}};commandRecognition.onend=()=>{commandListening=false;$('#voiceCommand').classList.remove('listening');$('#voiceCommandState').textContent='●';if(commandStopRequested){commandStopRequested=false;$('#voiceCommandStatus').textContent='Écoute arrêtée.'}else if(!commandFallback.open)$('#voiceCommandStatus').textContent='L’écoute s’est arrêtée. Appuie sur « Parler à Atelier » pour la relancer.'};try{commandRecognition.start()}catch{commandListening=false;$('#voiceCommand').classList.remove('listening');$('#voiceCommandState').textContent='●';showCommandFallback('La reconnaissance vocale n’a pas démarré. Dicte ta commande au clavier.') }}
@@ -129,4 +129,85 @@ $('#settingsBtn').addEventListener('click',()=>{refreshSyncPanel();if(localStora
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')scheduleSync(200);else if(syncTimer){clearTimeout(syncTimer);syncNow()}});
 window.addEventListener('online',()=>scheduleSync(200));
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+// Dictée par Gemini : enregistrement WAV dans le navigateur, puis transcription par l'IA (bien plus fiable que la reconnaissance vocale de Safari).
+const MAX_RECORD_MS=8*60*1000;
+const rec={active:false,busy:false,mode:null,ctx:null,stream:null,src:null,node:null,chunks:[],rate:48000,started:0,timer:null};
+async function startRecording(mode){
+ if(!navigator.mediaDevices?.getUserMedia)throw new Error('Le micro n’est pas disponible dans ce navigateur.');
+ const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+ const Ctx=window.AudioContext||window.webkitAudioContext;const ctx=new Ctx();await ctx.resume();
+ const src=ctx.createMediaStreamSource(stream);const node=ctx.createScriptProcessor(4096,1,1);const chunks=[];
+ node.onaudioprocess=e=>{if(rec.active)chunks.push(new Float32Array(e.inputBuffer.getChannelData(0)))};
+ src.connect(node);node.connect(ctx.destination);
+ Object.assign(rec,{active:true,mode,ctx,stream,src,node,chunks,rate:ctx.sampleRate,started:Date.now()});
+}
+async function stopRecording(){
+ rec.active=false;clearInterval(rec.timer);
+ try{rec.src.disconnect();rec.node.disconnect()}catch{}
+ rec.stream.getTracks().forEach(t=>t.stop());await rec.ctx.close().catch(()=>{});
+ return encodeWav(rec.chunks,rec.rate,16000);
+}
+function encodeWav(chunks,inRate,outRate){
+ const total=chunks.reduce((n,c)=>n+c.length,0);const data=new Float32Array(total);let o=0;for(const c of chunks){data.set(c,o);o+=c.length}
+ const ratio=inRate/outRate,len=Math.floor(total/ratio);const buf=new ArrayBuffer(44+len*2);const v=new DataView(buf);
+ const w=(p,s)=>{for(let i=0;i<s.length;i++)v.setUint8(p+i,s.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+len*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,outRate,true);v.setUint32(28,outRate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,len*2,true);
+ for(let i=0;i<len;i++){const a=Math.floor(i*ratio),b=Math.min(total,Math.floor((i+1)*ratio));let s=0;for(let j=a;j<b;j++)s+=data[j];s=b>a?s/(b-a):0;s=Math.max(-1,Math.min(1,s));v.setInt16(44+i*2,s<0?s*0x8000:s*0x7fff,true)}
+ return {blob:new Blob([buf],{type:'audio/wav'}),seconds:len/outRate};
+}
+function blobToBase64(blob){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=()=>ko(new Error('Lecture de l’audio impossible.'));r.readAsDataURL(blob)})}
+async function geminiAudio(blob,prompt){
+ const key=localStorage.getItem(KEY_STORE);if(!key)throw new Error('Ajoute d’abord ta clé Gemini dans Options.');
+ const ask=async part=>{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/interactions',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify({model:'gemini-3.8-flash',input:[part,{type:'text',text:prompt}]})});const j=await r.json().catch(()=>({}));if(!r.ok){const e=new Error(j?.error?.message||'Gemini n’a pas pu écouter l’audio.');e.status=r.status;throw e}return getModelText(j)};
+ try{
+  if(blob.size<14*1024*1024){try{return await ask({type:'audio',data:await blobToBase64(blob),mime_type:'audio/wav'})}catch(err){if(err.status!==400)throw err}}
+  const up=await uploadVideo(new File([blob],'dictee.wav',{type:'audio/wav'}),key);
+  try{return await ask({type:'audio',uri:up.uri,mime_type:up.mimeType})}finally{deleteUploadedVideo(up.name,key).catch(()=>{})}
+ }catch(err){throw err instanceof TypeError?new Error('Connexion à Gemini impossible. Vérifie Internet et réessaie.'):err}
+}
+const DICTATION_PROMPT='Transcris fidèlement cet audio en français. La personne parle de façon familière (argot, verlan, anglicismes, noms de marques, de créateurs et de plateformes comme TikTok ou Instagram) : garde ses mots et son sens, corrige seulement la ponctuation et l’orthographe, enlève les hésitations (euh, genre répété). N’invente rien et n’ajoute aucun commentaire. Réponds uniquement avec le texte transcrit.';
+const IDEAS_PROMPT='Cet audio est une personne qui énumère à voix haute ses idées de vidéos de contenu (mode, beauté/skincare, sport, nutrition, mannequinat ou autre). Elle parle de façon familière (argot, verlan, anglicismes, marques). Sépare chaque idée distincte, même si elle les enchaîne sans pause. Pour chacune, garde tout ce qu’elle a dit dessus, reformulé proprement en français, sans rien inventer ni ajouter. Réponds uniquement en JSON valide : {"ideas":[{"title":"titre court et clair, 8 mots maximum","category":"Mode|Beauté|Sport|Nutrition|Mannequinat|Autre","notes":"ce qu’elle a dit sur cette idée, en phrases claires"}],"transcript":"transcription complète"}. Si l’audio ne contient aucune idée, renvoie {"ideas":[],"transcript":"…"}.';
+function recordLabel(){const s=Math.floor((Date.now()-rec.started)/1000);return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function micError(err){return err&&err.name==='NotAllowedError'?'Autorise le micro pour Atelier dans Safari (aA → Réglages du site web → Micro).':(err&&err.message)||'Micro indisponible.'}
+function needKey(){resumeCaptureAfterKey=false;if(capture.open)capture.close();settings.showModal();showToast('Ajoute ta clé Gemini gratuite pour la dictée IA')}
+
+// Dictée dans la fiche « Capturer une idée »
+$('#voiceButton').addEventListener('click',async()=>{
+ if(!localStorage.getItem(KEY_STORE)){legacyDictation();return}
+ if(rec.busy)return;
+ const btn=$('#voiceButton'),status=$('#voiceStatus');
+ if(rec.active&&rec.mode==='dictation'){
+  rec.busy=true;btn.disabled=true;btn.innerHTML='<span>…</span> Transcription';status.textContent='Gemini écrit ce que tu as dit…';
+  try{const {blob,seconds}=await stopRecording();if(seconds<0.7)throw new Error('Enregistrement trop court. Réessaie.');const text=(await geminiAudio(blob,DICTATION_PROMPT)).trim();if(!text)throw new Error('Je n’ai rien entendu. Rapproche le téléphone et réessaie.');const area=$('#ideaText');area.value=(area.value.trim()+(area.value.trim()?'\n':'')+text).trim();status.textContent='Dictée ajoutée. Tu peux corriger avant d’enregistrer.'}
+  catch(err){status.textContent=err.message||'La dictée a échoué.'}
+  finally{rec.busy=false;btn.disabled=false;btn.innerHTML='<span>◉</span> Dicter'}
+  return}
+ if(rec.active)return;
+ try{await startRecording('dictation');btn.innerHTML='<span>■</span> Terminer';status.textContent='J’enregistre · 0:00 — touche « Terminer » quand tu as fini.';rec.timer=setInterval(()=>{status.textContent=`J’enregistre · ${recordLabel()} — touche « Terminer » quand tu as fini.`;if(Date.now()-rec.started>MAX_RECORD_MS)btn.click()},500)}
+ catch(err){status.textContent=micError(err)}
+});
+capture.addEventListener('close',()=>{if(rec.active&&rec.mode==='dictation'){stopRecording().catch(()=>{});$('#voiceButton').innerHTML='<span>◉</span> Dicter';$('#voiceStatus').textContent=''}});
+
+// Plusieurs idées d'un coup depuis l'accueil
+$('#dumpButton').addEventListener('click',async()=>{
+ if(!localStorage.getItem(KEY_STORE)){needKey();return}
+ if(rec.busy)return;
+ const btn=$('#dumpButton'),status=$('#dumpStatus'),state=$('#dumpState');
+ if(rec.active&&rec.mode==='dump'){
+  rec.busy=true;btn.classList.remove('listening');btn.disabled=true;state.textContent='…';status.textContent='Gemini écoute et range tes idées…';
+  try{
+   const {blob,seconds}=await stopRecording();if(seconds<1)throw new Error('Enregistrement trop court. Réessaie.');
+   const ai=parseAnalysis(await geminiAudio(blob,IDEAS_PROMPT));const list=(Array.isArray(ai.ideas)?ai.ideas:[]).filter(x=>x&&(x.title||x.notes));
+   if(!list.length){status.textContent=ai.transcript?`Aucune idée repérée. J’ai entendu : « ${String(ai.transcript).slice(0,160)} »`:'Je n’ai rien entendu. Rapproche le téléphone et réessaie.';return}
+   const now=new Date().toISOString();const added=list.map(x=>({id:makeId(),title:String(x.title||x.notes).slice(0,95),notes:String(x.notes||''),category:categories.includes(x.category)?x.category:inferCategory(`${x.title} ${x.notes}`),url:'',status:'idea',createdAt:now,updatedAt:now,source:'Dictée'}));
+   ideas.unshift(...added);persist();setView('idea');
+   const n=added.length;status.textContent=`${n} idée${n>1?'s':''} ajoutée${n>1?'s':''} : ${added.map(x=>x.title).join(' · ')}`;
+   showToast(`${n} idée${n>1?'s':''} ajoutée${n>1?'s':''}`,()=>{const ids=new Set(added.map(x=>x.id));ids.forEach(markDeleted);ideas=ideas.filter(x=>!ids.has(x.id));persist();status.textContent='Dictée annulée.';showToast('Idées retirées')});
+  }catch(err){status.textContent=err.message||'La dictée a échoué.'}
+  finally{rec.busy=false;btn.disabled=false;state.textContent='●'}
+  return}
+ if(rec.active)return;
+ try{await startRecording('dump');btn.classList.add('listening');state.textContent='REC';status.textContent='J’enregistre · 0:00 — dis toutes tes idées à la suite, puis touche encore pour terminer.';rec.timer=setInterval(()=>{status.textContent=`J’enregistre · ${recordLabel()} — touche encore pour terminer.`;if(Date.now()-rec.started>MAX_RECORD_MS)btn.click()},500)}
+ catch(err){status.textContent=micError(err)}
+});
 render();refreshSyncPanel();scheduleSync(200);

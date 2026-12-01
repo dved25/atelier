@@ -16,6 +16,15 @@ Sans synchro, les données sont locales à cet appareil et à cette installation
 
 Les idées sont enregistrées dans un Gist privé de ton compte (`atelier.json`, description « Atelier — sauvegarde des idées »). Ne supprime pas ce Gist. La synchro se fait à l’ouverture, à chaque modification et quand l’app repasse au premier plan. Les idées de chaque appareil sont fusionnées : aucune n’est écrasée par une liste vide, et la version modifiée en dernier gagne. Les suppressions sont propagées aux autres appareils. Le jeton reste dans le navigateur de l’appareil et n’est jamais exporté.
 
+## Dictée avec l’IA
+
+Avec une clé Gemini enregistrée, la dictée n’utilise plus la reconnaissance vocale de Safari : l’app enregistre ta voix, l’envoie à Gemini 3.8 Flash, qui comprend l’argot, les anglicismes et les noms de marques, puis supprime le fichier temporaire.
+
+- **Dicter plusieurs idées** (accueil) : touche, dis toutes tes idées à la suite, puis touche encore. Chaque idée est séparée, titrée et rangée par thème. **Annuler** les retire toutes.
+- **Dicter** (fiche « Capturer une idée ») : touche, parle, puis **Terminer**. Le texte est ajouté dans la fiche pour que tu le corriges avant d’enregistrer.
+
+Un enregistrement est limité à 8 minutes. Sans clé Gemini, la dictée de la fiche utilise encore la reconnaissance vocale du navigateur.
+
 ## Commandes vocales
 
 Sur l’accueil, appuie sur **Parler à Atelier**, autorise le micro si Safari le demande, puis enchaîne les commandes. Appuie encore sur le bouton pour arrêter l’écoute. Par exemple :
