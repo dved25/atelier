@@ -84,6 +84,12 @@
   <dialog id="settingsDialog" class="capture-dialog settings-dialog">
     <form method="dialog"><div class="dialog-head"><div><span class="eyebrow">TES DONNÉES</span><h2>À toi de jouer.</h2></div><button class="close-button" value="cancel" aria-label="Fermer">×</button></div>
       <p class="detail-description">Tes idées et ta clé Gemini restent dans le navigateur de cet appareil, sans être publiées dans le code GitHub. Les mises à jour de l’app ne les réinitialisent pas.</p>
+      <label class="field-label" for="syncToken">Synchro entre appareils (jeton GitHub)</label>
+      <input id="syncToken" class="link-input key-input" type="password" placeholder="Colle ton jeton GitHub (ghp_…)" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="privacy-note">Tes idées sont copiées dans un Gist privé de ton compte GitHub. Mets le même jeton sur chaque appareil : Safari, l’app de l’écran d’accueil et ton ordinateur verront les mêmes idées. <a href="https://github.com/settings/tokens/new?scopes=gist&amp;description=Atelier%20synchro" target="_blank" rel="noopener noreferrer">Créer un jeton (case « gist » seulement) ↗</a></p>
+      <p id="syncStatus" class="privacy-note" role="status">Synchro désactivée : tes idées ne sont que sur cet appareil.</p>
+      <button type="button" class="save-button" id="saveSync">Activer la synchro</button>
+      <button type="button" class="delete-button" id="removeSync" hidden>Désactiver la synchro sur cet appareil</button>
       <label class="field-label" for="geminiKey">Clé Gemini (offre gratuite)</label>
       <input id="geminiKey" class="link-input key-input" type="password" placeholder="Colle ta clé Google AI Studio" autocomplete="off" autocapitalize="off" spellcheck="false">
       <p id="keyStatus" class="privacy-note">La clé reste dans ce navigateur et n’est pas incluse dans les sauvegardes. <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer">Créer une clé gratuite ↗</a></p>
@@ -92,7 +98,7 @@
       <p class="privacy-note">Les quotas gratuits peuvent changer. N’active pas la facturation si tu veux garder l’usage à 0 €. Ne sélectionne que des vidéos que tu peux envoyer à Google.</p>
       <button type="button" class="save-button" id="exportBtn">Exporter une sauvegarde JSON ↗</button>
       <label class="import-button">Importer une sauvegarde JSON <input id="importFile" type="file" accept="application/json,.json" hidden></label>
-      <p class="privacy-note">Pour utiliser ton carnet sur plusieurs appareils, exporte puis importe cette sauvegarde. Aucun compte ni abonnement n’est nécessaire.</p>
+      <p class="privacy-note">La sauvegarde JSON reste utile en plus de la synchro. Elle ne contient ni la clé Gemini ni le jeton GitHub.</p>
     </form>
   </dialog>
 

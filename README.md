@@ -6,7 +6,15 @@ Carnet de contenu installable comme une app sur iPhone. Les notes sont conservé
 
 Chaque ajout ou changement est enregistré automatiquement dans le stockage local du navigateur. Les idées et la clé Gemini ne sont pas dans le code du dépôt, ne sont pas envoyées à GitHub et ne sont pas supprimées par une mise à jour de l’app. Les noms de stockage `atelier-content-v1` et `atelier-gemini-key-v1` doivent rester stables ; si le format des données change, migrer les idées au lieu de réinitialiser le stockage. Les caches de fichiers de l’app peuvent être renouvelés sans toucher aux données locales. L’export JSON contient les idées, jamais la clé Gemini.
 
-Les données sont locales à cet appareil et à cette installation Safari. Elles ne sont pas synchronisées automatiquement avec un autre appareil. Utilise l’export JSON comme sauvegarde supplémentaire.
+Sans synchro, les données sont locales à cet appareil et à cette installation Safari. Sur iPhone, un onglet Safari, l’app ajoutée à l’écran d’accueil et le navigateur intégré d’une autre app (Messages, Instagram…) ont chacun leur propre stockage : des idées notées dans l’un n’apparaissent pas dans l’autre. Active la synchro pour éviter ça.
+
+## Synchro entre appareils
+
+1. Crée un jeton GitHub classique avec uniquement la case `gist` : [github.com/settings/tokens/new?scopes=gist](https://github.com/settings/tokens/new?scopes=gist&description=Atelier%20synchro).
+2. Dans l’app, ouvre `···`, colle le jeton dans **Synchro entre appareils** et touche **Activer la synchro**.
+3. Fais la même chose dans chaque endroit où tu utilises Atelier (Safari, app de l’écran d’accueil, ordinateur).
+
+Les idées sont enregistrées dans un Gist privé de ton compte (`atelier.json`, description « Atelier — sauvegarde des idées »). Ne supprime pas ce Gist. La synchro se fait à l’ouverture, à chaque modification et quand l’app repasse au premier plan. Les idées de chaque appareil sont fusionnées : aucune n’est écrasée par une liste vide, et la version modifiée en dernier gagne. Les suppressions sont propagées aux autres appareils. Le jeton reste dans le navigateur de l’appareil et n’est jamais exporté.
 
 ## Commandes vocales
 
