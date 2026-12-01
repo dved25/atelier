@@ -23,7 +23,7 @@ Avec une clé Gemini enregistrée, la dictée n’utilise plus la reconnaissance
 - **Dicter plusieurs idées** (accueil) : touche, dis toutes tes idées à la suite, puis touche encore. Chaque idée est séparée, titrée et rangée par thème. **Annuler** les retire toutes.
 - **Dicter** (fiche « Capturer une idée ») : touche, parle, puis **Terminer**. Le texte est ajouté dans la fiche pour que tu le corriges avant d’enregistrer.
 
-Un enregistrement est limité à 8 minutes. Sans clé Gemini, la dictée de la fiche utilise encore la reconnaissance vocale du navigateur.
+Les commandes vocales (**Parler à Atelier**, **Parler pour cette idée**) passent aussi par Gemini : touche, parle, touche encore. Le français et l’anglais mélangés sont transcrits mot pour mot, sans traduction. Un enregistrement est limité à 8 minutes. La reconnaissance vocale de Safari n’est plus utilisée : sans clé Gemini, l’app ouvre les options pour en ajouter une.
 
 ## Commandes vocales
 
